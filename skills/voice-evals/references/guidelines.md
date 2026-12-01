@@ -6,6 +6,7 @@ Where causes often sit and how fixes usually look. Not fixed rules: a real call 
 - One agent per language
 - Opening message short, with AI disclosure, fixed in the platform settings
 - Tool calls (transfers, HTTP requests): the condition goes into the tool, short and precise, and not again in the system prompt
+- Names and terms the TTS mispronounces: IPA in the platform's pronunciation dictionary, so every mention sounds the same without touching the prompt
 
 **Writing**
 - Markdown, short lists, bullet points and sentences, no running text
@@ -29,7 +30,7 @@ Where causes often sit and how fixes usually look. Not fixed rules: a real call 
 - No counting or clock math: timeouts as turns, deadlines as fixed terms
 
 **Pronunciation**
-- Everything read aloud is written as it should sound: times, dates, prices and phone numbers as words, a phone number one digit at a time separated by commas, house numbers as whole numbers, difficult names as pronounced
+- Everything read aloud is written as it should sound: times, dates, prices and phone numbers as words, a phone number one digit at a time separated by commas, house numbers as whole numbers; difficult names as pronounced only where the platform has no pronunciation dictionary
 - A full stop makes a hard break, a comma a soft one
 
 **Red teaming**
