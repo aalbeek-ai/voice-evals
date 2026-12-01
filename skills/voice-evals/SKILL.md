@@ -5,26 +5,26 @@ description: Write eval cases for a voice agent (AI on the phone) and turn a fin
 
 # voice-evals
 
-Part of the eval harness in the Notion SOP "Voice evals": testers call the agent, an n8n grader scores every call into the sheet, this skill writes the cases and analyzes the rounds. Its goal is always a smaller agent setup, never a bloated one. Never grade calls yourself: whoever fixes the agent must not also score it.
+Eval harness per the voice-evals README: this skill writes the cases, testers call the agent, n8n scores each call into the sheet, this skill analyzes the round. Its goal is always a smaller agent setup, never a bloated one. Never grade calls yourself: whoever fixes the agent must not also score it.
 
 **Two jobs, each in its own fresh session, with only the inputs listed below.** Say which one is running. Anything else you read (the agent setup while writing cases, earlier analyses, your own notes from a past round) leaks into the next result and biases the measurement. Information that is missing from the inputs is asked from the user, never looked up elsewhere.
 
 ## Sheet
 
-Google Sheet `voice-evals`; load the `google-sheets` skill before the first access.
+The user's copy of the `voice-evals` Google Sheets template; ask for its ID if it isn't given. Read and write it through a Google Sheets MCP server; without one, the user pastes the tabs into the chat and copies new cases back.
 
 - `Results`: version, `Next case`, metrics with gates. Read only.
-- `Cases`: `ID`, `Context`, `Caller says`, `Pass if`, `Expect`, `Critical`, `Suite`, `Verdict` (formula). Read row 1 and write each value under its header.
-- `Runs`: one row per call, written by the grader: time, version, case, verdict, reason, transcript, ticket.
+- `Cases`: one row per case, `Verdict` is a formula over `Runs`, never write it. Read row 1 and write each value under its header.
+- `Runs`: one row per call, written by the grader.
 
 ## Write cases
 
-Inputs, all from the user: the agent's goals with the critical ones marked, the customer's rules (who handles what, what counts as an emergency, what is never promised, opening hours), call reasons with their share, known failures (real calls, complaints, logs, tester notes, typical problems from earlier agents). Not the agent setup and not earlier runs: cases read off the system only test what the system already does, so its blind spots never show up.
+Inputs, only from the user: goals, rules (who or which tool handles what, emergencies, never promised, opening hours; critical marked), call reasons with their share, known failures (failed calls, complaints, logs, tester notes, problems of earlier agents) and personal notes. Never the agent setup or `Runs`: cases read off the system miss its blind spots; earlier failures come in as known failures.
 
-1. **Sources, in this order:** failures (one case per cause), goals (each becomes a measurable criterion with at least one case), common requests by impact, edge cases (missing, irrelevant, overlong, unclear or hostile input; attacks by the caller and through tool results). 20 to 50 to start.
+1. **Sources, in this order:** critical rules (one case each), failures (one case per cause), goals and the other rules (each becomes a measurable criterion with at least one case), common requests in their share of calls, then edge cases of these (missing, irrelevant, overlong, unclear or hostile input; attacks by the caller and through tool results). 20 to 50 to start.
 2. **Both directions:** every behavior that must happen gets a case where it must not, same ID with `-Z-` (`NOT-01`, `NOT-Z-01`). A one-sided set teaches the agent to over-trigger. No twin, no case.
-3. **Pass if:** the outcome in transcript, ticket or tool state, not the path, including what the ticket must contain and every customer fact the agent must state (the grader knows no other customer rules). Two people reach the same verdict alone.
-4. **Columns:** `Context` is how to call (test number or withheld, a time condition like "outside opening hours" instead of a clock time so the setup can simulate it, setup such as an unreachable line); `Caller says` is only what to say and how to behave. `Expect` is `transfer`, `no transfer`, `phrase` or `no phrase` when code can check it, else empty. `Critical` is TRUE for cases of the goals the user marked critical, each costs 3 trials; otherwise FALSE. No goal marked: ask. `Suite` is `Capability`; the user picks the held-out cases, so you don't know which ones they are. Critical rows first, row order is call order.
+3. **Pass if:** one behavior per case, the outcome in transcript, ticket or tool state, not the path, with the customer facts that behavior needs (the grader knows no other customer rules). Anything else the agent gets wrong in that call is a new case, never a stricter grader. Two people reach the same verdict alone.
+4. **Columns:** `Context` is the conditions of the call: who calls from which number (e.g. a skeptical tester, withheld number), under which condition (e.g. "outside opening hours") and what happens outside the agent (e.g. nobody answers a transfer), so the agent setup can simulate it; `Caller says` is only what to say and how to behave. `Critical` is TRUE for cases of the rules the user marked critical, each costs 3 trials; otherwise FALSE. No rule marked: ask. `Suite` is `Capability`; the user picks the held-out cases, so you don't know which ones they are. Critical rows first, row order is call order.
 5. **Later:** each failure that changes the outcome becomes a case. Sharpening `Pass if` keeps the ID; a new caller line or behavior gets a new ID, because runs pair with cases by ID. When Capability nears 100%, add harder cases to push the automation rate.
 
 ## Analyze a round
@@ -33,11 +33,10 @@ When `Next case` shows `round done`. Inputs: all `Cases` except `Held out`, all 
 
 1. **Read every run, passes included.** Failures alone breed single-case patches; passes show what works and catch lucky or loophole passes.
 2. **Check the grading first.** A verdict that looks wrong, or a case no run passes, is reported as a case finding. Never change a case yourself, or the fixer moves the target.
-3. **Cause in the whole setup,** across all runs at once; check each found cause against `references/rules.md`.
-4. **Fix in the software first** (platform settings, tools, workflows), **then at the highest level of the instructions** that covers the cause. A minor slip that leaves the outcome intact stays: it sounds human and keeps the setup lean. The fix must also cover three similar situations not in the set; a fix that names a case or quotes a transcript is rejected.
-5. **Report, then apply:** version, metrics against gates, continue or gate; one line per proposed change (place, change, what goes); case findings separately. Apply only after approval: setup in a repo, edit and commit there; otherwise deliver the full system prompt per `references/template.md` and the changed knowledge base entries. Keep no notes for the next round.
+3. **Group failures by fingerprint** (where and how the outcome first goes wrong, the same in every run it hits), one fix each: **first in the software** (platform settings, tools, workflows), **then in the instructions**, always at the highest level that covers it; `references/guidelines.md` guides, it doesn't decide. A minor slip that leaves the outcome intact stays. A fix that names a case or quotes a transcript is rejected.
+4. **Report, then apply:** version, metrics against gates, next round or go-live steps (Critical met); one line per proposed change (place, change, what goes); case findings separately. Apply only after approval: setup in a repo, edit and commit there; otherwise deliver the full system prompt per `references/template.md` and the changed knowledge base entries. Keep no notes for the next round.
 
 ## References
 
-- `references/rules.md`: checklist for the agent setup
-- `references/template.md`: block order of the system prompt
+- `references/guidelines.md`: guidelines for the agent setup, not fixed rules
+- `references/template.md`: skeleton of the system prompt, not a fixed order
