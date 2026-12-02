@@ -12,7 +12,7 @@ This repo is the eval harness I use for that: method, grader, spreadsheet templa
 
 The skill writes the cases. A tester plays one case per call. An n8n LLM judge grades the call into the spreadsheet. After each round, the skill finds the cause of each failure and proposes the fixes.
 
-![How voice-evals works: inputs → the skill writes 20 to 50 cases → the tester calls the agent and plays Next case → the n8n LLM judge checks Pass if → one row per trial in the sheet, metrics against gates → round done? No: next trial. Yes: Critical and Regression at 100%? No: the skill finds the cause of each failure and proposes fixes, a human approves, the version goes up, next round. Yes: held-out cases measured once, go live](assets/flow.png)
+![How voice-evals works: inputs → the skill writes 20 to 50 cases → the tester calls the agent and plays Next case → the n8n LLM judge checks Pass if → one row per trial in the sheet, metrics against gates → round done? No: next trial. Yes: Critical and Regression at 100%? No: the skill finds the cause of each failure and proposes fixes, a human approves, the version goes up, next round. Yes: held-out cases measured once, go live](assets/how-it-works.png)
 
 Every trial tests the whole system: the grader judges the outcome (transcript, ticket, tool calls); the tester checks what the transcript can't show (pauses, tone, interruptions, whether mail, SMS, or transfer arrived) and takes handwritten notes for the skill.
 
