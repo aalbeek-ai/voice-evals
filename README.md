@@ -131,7 +131,7 @@ The grader is an n8n workflow that runs once per trial:
 
 3. **Grader.** Import [eval-grader.json](eval-grader.json) into n8n. In `load-results`, `match-case`, and `write-run`, replace `YOUR_SPREADSHEET_ID` with your copy's ID. Add two credentials: Google Sheets, selected in `load-results`, `match-case`, and `write-run`, and Anthropic, selected in `llm-judge`. The judge runs on Claude Sonnet 5; if your agent does too, replace `llm-judge` with another provider's LLM node and adapt the `Verdict` and `Reason` expressions in `write-run` to its output. Activate the workflow.
 
-4. **Post-call data.** After each test call, pass the call's data to the grader with an Execute Workflow node. Every voice agent platform delivers it differently: through a webhook the agent calls after hanging up, or through an existing post-call workflow once the ticket is created. Only test numbers go to the grader. It takes three inputs: `transcript` (one line per turn, starting with `Agent:`, `Caller:`, or `Tool:`), `ticket`, and `context` (the data the agent got before the call).
+4. **Post-call data.** Send the post-call data of each test call from the voice agent to the grader; how depends on the platform. Here, a post-call workflow calls it with an Execute Workflow node. Inputs: `transcript` (one line per turn, starting with `Agent:`, `Caller:`, or `Tool:`), `ticket`, and `context` (the data the agent got before the call).
 
 5. **Call.** `Results` shows the next case, what to say, and how to call. Call, hang up, and the row appears in `Runs`. When `Next case` shows `round done`, ask Claude Code to analyze the round.
 
