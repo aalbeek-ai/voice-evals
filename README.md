@@ -122,6 +122,7 @@ The grader is an n8n workflow that runs once per trial:
 
    ```bash
    git clone https://github.com/aalbeek-ai/voice-evals.git
+   mkdir -p ~/.claude/skills
    cp -r voice-evals/skills/voice-evals ~/.claude/skills/
    ```
 
