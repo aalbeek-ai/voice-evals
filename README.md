@@ -68,7 +68,7 @@ The skill writes 20 to 50 cases to start. Sources, in this order:
 2. **Failures:** failed real calls, logs, complaints, tester notes (e.g. the agent repeats itself). One case per cause
 3. **Goals and other rules:** every goal of the agent (e.g. safe in emergencies, never leaks data) and every rule not marked critical becomes a measurable criterion, tested by at least one case
 4. **Common requests:** the callers' concerns in their share of calls
-5. **Edge cases of 1 to 4:** missing, irrelevant, overlong, unclear, or hostile input; attacks by the caller and through tool results (<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks" target="_blank" rel="noopener noreferrer">Anthropic, n.d.-b</a>)
+5. **Edge cases of 1 to 4:** missing, irrelevant, overlong, unclear, or hostile input; a caller who interrupts, corrects themself, changes topic, or refers back to earlier; attacks by the caller and through tool results (<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks" target="_blank" rel="noopener noreferrer">Anthropic, n.d.-b</a>)
 
 Each case tests one behavior. Its `Pass if` states the outcome in transcript, ticket, or tool calls, not the path, together with the customer facts the behavior needs. Two people reach the same verdict independently. Every behavior that must happen also gets a twin case where it must not, with the same ID plus `-Z-` (`NOT-01`, `NOT-Z-01`). The skill writes the cases in its own session, without the agent setup; a case no trial passes is checked in the analysis.
 
@@ -82,7 +82,7 @@ The set keeps growing: every new failure from real calls or tester notes that ch
 | `Cases` | `ID`, `Context`, `Caller says`, `Pass if`, `Critical`, `Suite`, `Verdict` (formula) | The test set: what is tested and how it ends |
 | `Runs` | One row per trial: time, version, case, verdict, reason, transcript, ticket | The evidence: every number traces back to a call |
 
-- **`Context`:** the conditions of the call, not what is said: who calls from which number (e.g. a skeptical tester, withheld number), under which condition (e.g. "outside opening hours"), and what happens outside the agent (e.g. nobody answers a transfer), so the agent setup can simulate it
+- **`Context`:** the conditions of the call, not what is said: who calls from which number (e.g. a skeptical tester, withheld number), under which condition (e.g. "outside opening hours", background noise), and what happens outside the agent (e.g. nobody answers a transfer), so the agent setup can simulate it
 - **`Critical`:** a goal where one failure causes real harm. 3 trials instead of 1 (`pass^3`)
 - **`Suite`:** `Capability` (default), `Regression`, `Held out` (guideline: 1 in 8 cases, set before round one)
 - **`Verdict`:** `open` until all trials of the current version are in; `pass` only if all pass
